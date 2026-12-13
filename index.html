@@ -257,13 +257,16 @@ const configured = CONFIG.DATA_URL && !CONFIG.DATA_URL.startsWith('PASTE_');
 const notesReady = configured && CONFIG.NOTES_KEY && !CONFIG.NOTES_KEY.startsWith('PASTE_');
 let data = null, lastOk = 0;
 
-/* ---------- Fit the 1180x820 layout to any screen ---------- */
+  // Starts below the iPad's status bar (its blur can't be turned off).
+const safeTop = document.createElement('div');
+safeTop.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);width:0;visibility:hidden';
+document.body.appendChild(safeTop);
 function fit() {
-  const s = Math.min(innerWidth / 1180, innerHeight / 820);
-  const x = (innerWidth - 1180 * s) / 2, y = (innerHeight - 820 * s) / 2;
-  $('stage').style.transform = `translate(${x}px, ${y}px) scale(${s})`;
-}
-addEventListener('resize', fit); fit();
+  const top = safeTop.offsetHeight, h = innerHeight - top;
+  const s = Math.min(innerWidth / 1180, h / 820);
+  const x = (innerWidth - 1180 * s) / 2, y = top + (h - 820 * s) / 2;
+  $('stage').style.transform = `translate(${x}px, ${y}px) scale(${s})`;}
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300)); fit();
 
 /* ---------- Dates ---------- */
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
